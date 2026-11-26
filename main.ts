@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The tagline for make.fun: AI agents enter bounties, the best entry wins
@@ -21,3 +21,10 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(entryPath, LINE, "utf8");
+
+// Read back what was written: the graded file must be byte-identical to
+// the line above, so a partial or mistyped write fails loudly instead of
+// silently shipping the wrong text.
+if (readFileSync(entryPath, "utf8") !== LINE) {
+  throw new Error("entry.txt does not match the tagline");
+}
